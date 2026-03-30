@@ -1,0 +1,8 @@
+package sp.bvantur.TraceFlow.ktor
+
+import io.ktor.util.toByteArray
+import io.ktor.utils.io.ByteReadChannel
+
+internal object KtorUtils {
+    suspend fun channelToByteArray(channel: ByteReadChannel): ByteArray = channel.toByteArray()
+}

@@ -1,0 +1,40 @@
+package sp.bvantur.TraceFlow.ktor.client.data
+
+import io.ktor.client.statement.HttpResponse
+import io.ktor.client.statement.bodyAsText
+import io.ktor.http.contentType
+import io.ktor.utils.io.charsets.Charsets
+import io.ktor.utils.io.core.toByteArray
+import sp.bvantur.TraceFlow.ktor.client.domain.model.NetworkTraffic
+import sp.bvantur.TraceFlow.ktor.core.data.utils.NetworkTrafficDataUtils
+import sp.bvantur.TraceFlow.ktor.core.data.utils.NetworkTrafficDataUtils.redactHeaders
+import sp.bvantur.TraceFlow.ktor.core.data.utils.NetworkTrafficDataUtils.redactJsonProperties
+
+internal class TraceFlowResponseHandler {
+
+    suspend fun handleResponse(
+        response: HttpResponse,
+        networkTraffic: NetworkTraffic,
+        redactHeaders: List<String>,
+        redactBodyProperties: List<String>
+    ): NetworkTraffic {
+        val timestamp = response.responseTime.timestamp
+        val status = response.status.value
+        val description = response.status.description
+        val headers = response.headers
+        val headersSize = NetworkTrafficDataUtils.calculateHeadersSize(headers)
+        val payload = response.bodyAsText(fallbackCharset = Charsets.UTF_8)
+
+        return networkTraffic.copy(
+            responseTimestamp = timestamp,
+            responseStatus = status,
+            responseContentType = response.contentType()?.contentType,
+            responseStatusDescription = description,
+            responseHeaders = headers.entries().redactHeaders(redactHeaders),
+            responsePayload = payload.redactJsonProperties(redactBodyProperties),
+            responsePayloadSize = payload.toByteArray().size.toLong(),
+            responseHeadersSize = headersSize,
+            tookDurationInMs = timestamp - (networkTraffic.requestTimestamp ?: 0),
+        )
+    }
+}
