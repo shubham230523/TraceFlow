@@ -4,7 +4,7 @@ TraceFlow-version = "1.0.0-beta10"
 
 # GENERAL dependencies
 agp = "8.13.1"
-kotlin = "2.2.21"
+kotlin = "2.3.20"
 compose-plugin = "1.8.1"
 
 # ANDROID PORJECT dependencies
